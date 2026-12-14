@@ -1,0 +1,46 @@
+Build a working MERN app called "Nexus AgencyOS" in this empty directory. Priority: a working end-to-end flow over extra features. Do not stop until the app runs.
+
+Stack: MongoDB + Mongoose, Express (ESM), React + Vite + React Router, Chart.js (react-chartjs-2), JWT (jsonwebtoken, bcryptjs), pdfkit for invoice PDFs, plain CSS.
+
+Structure:
+- server/ (src/config/db.js, models, middleware/auth.js, middleware/role.js, routes, controllers, services/retainer.js, services/invoice.js, app.js, server.js, scripts/seed.js, .env.example, package.json)
+- client/ (Vite React app: src/api/http.js, context/AuthContext.jsx, pages, components, App.jsx, main.jsx, styles.css, vite.config.js with /api proxy to port 5000)
+- root package.json with a "dev" script running both (concurrently) and a "seed" script
+- README.md
+
+Models:
+- User: name, email (unique), passwordHash, role ["admin","member","client"], clientId (optional ref Client)
+- Client: name, company, email, notes
+- Retainer: client (ref), monthlyHours, hourlyRate, active (bool)
+- Project: client (ref), title, status ["todo","in_progress","done"]
+- TimeLog: user (ref), project (ref), client (ref), hours (0-24), date, note, invoiced (bool, default false), invoice (ref, nullable)
+- Invoice: client (ref), invoiceNumber (unique, INV-YYYYMM-0001), periodStart, periodEnd, items [{description, hours, rate, amount}], total, status ["draft","sent","paid"]
+
+Business logic:
+- getRetainerUsage(clientId, month): allocated = monthlyHours of the active retainer, used = hours logged that month, remaining, overLimit. Time logs over the limit are still saved, but the POST response includes overLimit: true.
+- POST /api/invoices/generate {clientId, periodStart, periodEnd}: collect uninvoiced logs in range, create the invoice with items (rate from retainer hourlyRate, or 0 if none), mark those logs invoiced. Reject if no logs. Generate sequential invoiceNumber per month.
+- Time logs with invoiced=true cannot be edited or deleted.
+
+API (JSON, JWT Bearer except login):
+- POST /api/auth/login, GET /api/auth/me
+- GET/POST /api/clients, PUT/DELETE /api/clients/:id (admin write)
+- GET/POST /api/retainers (admin write), GET /api/retainers/usage/:clientId?month=YYYY-MM
+- GET/POST /api/projects, PATCH /api/projects/:id/status
+- GET/POST /api/timelogs (filters clientId, projectId, from, to), PUT/DELETE /api/timelogs/:id
+- GET /api/invoices, GET /api/invoices/:id, POST /api/invoices/generate, GET /api/invoices/:id/pdf
+- GET /api/reports/summary, GET /api/reports/hours-by-client
+
+Roles: admin = everything. member = view clients/projects, create/edit own time logs, no invoices or retainer writes. client = read-only own client's projects, time logs and invoices.
+
+Frontend pages: Login; Dashboard (stat cards + Chart.js hours-per-client bar chart); Clients (list + add form); Projects (3-column status board with status buttons); Time Log (form + table); Retainers (usage progress bar per client); Invoices (list, generate form, PDF download link). Hide admin-only menu items for members. Show loading and error messages.
+
+Seed (server/scripts/seed.js, clears and reseeds): admin@nexus.test / Admin@123, member@nexus.test / Member@123, client@nexus.test / Client@123 (linked to a client), 3 clients with retainers, 5 projects, about 30 time logs across this and last month, some invoiced.
+
+Rules: no placeholders or TODOs. Use .env for MONGODB_URI, JWT_SECRET, PORT. Hash passwords and never return them. Validate write inputs and return { success, message } errors.
+
+Finish by:
+1. Installing dependencies for root, server and client.
+2. Running the seed (if MongoDB is not reachable, say so clearly and use mongodb-memory-server for testing).
+3. Testing with curl: login, create client, create retainer, log time, check usage, generate invoice, download PDF.
+4. Running the client build and fixing any errors.
+5. Printing a summary: how to run, login credentials, what was tested, known limitations.

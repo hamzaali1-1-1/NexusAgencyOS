@@ -1,0 +1,15 @@
+{
+  "name": "nexus-agencyos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nexus AgencyOS - Full-stack MERN agency operations & billing platform",
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail -n API,WEB -c blue,green \"npm --prefix server run dev\" \"node scripts/wait-for-api.mjs && npm --prefix client run dev\"",
+    "dev:memory": "concurrently --kill-others-on-fail -n API,WEB -c blue,green \"npm --prefix server run dev:memory\" \"node scripts/wait-for-api.mjs && npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
