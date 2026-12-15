@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ClipboardList, Plus } from 'lucide-react';
 import { http } from '../api/http';
 import { useAuth } from '../context/AuthContext';
 import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh';
@@ -64,14 +65,14 @@ export default function Tasks() {
       <label className="task-filter">Project <select className="select" value={projectFilter} onChange={(event) => setProjectFilter(event.target.value)}><option value="">All projects</option>{projects.map((project) => <option key={project._id} value={project._id}>{project.title}</option>)}</select></label>
     </div>
     {error && <div className="alert alert-error" role="alert">{error}</div>}{notice && <div className="alert alert-success" role="status">{notice}</div>}
-    {user?.role === 'admin' && <section className="card task-create"><h2>Create task</h2><form className="task-form" onSubmit={createTask}>
+    {user?.role === 'admin' && <section className="card task-create"><div className="card-heading"><span className="card-heading-icon"><ClipboardList size={19} aria-hidden="true" /></span><div><h2>Create a task</h2><p>Assign work, set priority and add a due date for your team.</p></div></div><form className="task-form" onSubmit={createTask}>
       <div className="form-field task-title-field"><label htmlFor="task-title">Task title</label><input id="task-title" className="input" maxLength="160" required value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder="Prepare launch assets" /></div>
       <div className="form-field"><label htmlFor="task-project">Project</label><select id="task-project" className="select" required value={form.projectId} onChange={(event) => setForm({ ...form, projectId: event.target.value, assigneeId: '' })}><option value="">Choose project</option>{projects.map((project) => <option key={project._id} value={project._id}>{project.title}</option>)}</select></div>
       <div className="form-field"><label htmlFor="task-assignee">Assignee</label><select id="task-assignee" className="select" value={form.assigneeId} onChange={(event) => setForm({ ...form, assigneeId: event.target.value })}><option value="">Unassigned</option>{assignable.map((member) => <option key={member._id} value={member._id}>{member.name}</option>)}</select></div>
       <div className="form-field"><label htmlFor="task-priority">Priority</label><select id="task-priority" className="select" value={form.priority} onChange={(event) => setForm({ ...form, priority: event.target.value })}><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
       <div className="form-field"><label htmlFor="task-due">Due date</label><input id="task-due" className="input" type="date" value={form.dueDate} onChange={(event) => setForm({ ...form, dueDate: event.target.value })} /></div>
       <div className="form-field"><label htmlFor="task-estimate">Estimate (hours)</label><input id="task-estimate" className="input" type="number" min="0" step="0.25" value={form.estimatedHours} onChange={(event) => setForm({ ...form, estimatedHours: event.target.value })} /></div>
-      <button className="btn btn-primary" disabled={saving || !projects.length}>{saving ? 'Creating…' : 'Add task'}</button>
+      <button className="btn btn-primary" disabled={saving || !projects.length}>{saving ? 'Creating…' : <><Plus size={16} aria-hidden="true" /> Add task</>}</button>
     </form></section>}
     {loading ? <div className="loading-box">Loading tasks…</div> : tasks.length === 0 ? <section className="card task-empty"><strong>No tasks to show</strong><p>Tasks assigned to your projects will appear here.</p></section> : <div className="task-board">{columns.map(([status, label]) => {
       const group = tasks.filter((task) => task.status === status);

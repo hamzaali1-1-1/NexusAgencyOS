@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
+import bcrypt from 'bcryptjs';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import { connectDB } from '../src/config/db.js';
 import { createApp } from '../src/app.js';
+import { User } from '../src/models/User.js';
 
 let mongod;
 let server;
@@ -83,6 +85,41 @@ test('bootstraps one manager and enforces session roles and client data scope', 
     cookie: managerCookie,
     body: { name: 'Client Two', company: 'Two Co', email: 'two@example.test' },
   });
+  const existingClientPassword = 'existing-client-password';
+  await User.create({
+    name: 'Existing Client',
+    email: 'two@example.test',
+    passwordHash: await bcrypt.hash(existingClientPassword, 12),
+    role: 'client',
+  });
+  const linkedPortal = await request(`/users/clients/${clientTwo.data.client._id}/portal`, {
+    method: 'POST',
+    cookie: managerCookie,
+    body: {},
+  });
+  assert.equal(linkedPortal.response.status, 200);
+  assert.equal(linkedPortal.data.linkedExisting, true);
+  assert.equal(linkedPortal.data.user.clientId, clientTwo.data.client._id);
+  assert.equal(linkedPortal.data.temporaryPassword, undefined);
+  const linkedClientLogin = await request('/auth/login', {
+    method: 'POST',
+    body: { email: 'two@example.test', password: existingClientPassword },
+  });
+  const linkedClientRecords = await request('/clients', { cookie: linkedClientLogin.cookie });
+  assert.deepEqual(linkedClientRecords.data.clients.map((client) => String(client._id)), [String(clientTwo.data.client._id)]);
+  const conflictingClient = await request('/clients', {
+    method: 'POST',
+    cookie: managerCookie,
+    body: { name: 'Owner Contact', company: 'Conflict Co', email: 'owner@example.test' },
+  });
+  const rejectedPortal = await request(`/users/clients/${conflictingClient.data.client._id}/portal`, {
+    method: 'POST',
+    cookie: managerCookie,
+    body: {},
+  });
+  assert.equal(rejectedPortal.response.status, 409);
+  assert.match(rejectedPortal.data.message, /unique email/i);
+
   const ownProject = await request('/projects', {
     method: 'POST',
     cookie: managerCookie,

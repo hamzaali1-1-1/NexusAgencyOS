@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  ArrowUpRight,
   Bell,
-  BriefcaseBusiness,
-  CheckSquare,
+  Building2,
   Clock3,
-  FileText,
+  FolderKanban,
+  Gauge,
   LayoutDashboard,
+  ListTodo,
   LogOut,
   Menu,
+  ReceiptText,
   Search,
-  Settings,
+  Settings2,
   UsersRound,
   X,
 } from 'lucide-react';
@@ -29,6 +32,19 @@ const pageTitles = {
   '/team': 'Team & access',
   '/invoices': 'Invoices',
   '/settings': 'Settings',
+};
+
+const pageIcons = {
+  '/': LayoutDashboard,
+  '/clients': Building2,
+  '/projects': FolderKanban,
+  '/tasks': ListTodo,
+  '/notifications': Bell,
+  '/time-logs': Clock3,
+  '/retainers': Gauge,
+  '/team': UsersRound,
+  '/invoices': ReceiptText,
+  '/settings': Settings2,
 };
 
 export default function Navbar() {
@@ -98,17 +114,17 @@ export default function Navbar() {
   const initials = user.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   const dailyLinks = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/projects', label: 'Projects', icon: BriefcaseBusiness },
-    { to: '/tasks', label: 'Tasks', icon: CheckSquare },
+    { to: '/projects', label: 'Projects', icon: FolderKanban },
+    { to: '/tasks', label: 'Tasks', icon: ListTodo },
     { to: '/time-logs', label: 'Time log', icon: Clock3 },
     { to: '/notifications', label: 'Updates', icon: Bell, badge: unreadCount },
   ];
   const workspaceLinks = [
-    ...((isAdmin || isMember) ? [{ to: '/clients', label: 'Clients', icon: UsersRound }] : []),
-    { to: '/retainers', label: 'Retainers', icon: Clock3 },
-    ...((isAdmin || isClient) ? [{ to: '/invoices', label: 'Invoices', icon: FileText }] : []),
+    ...((isAdmin || isMember) ? [{ to: '/clients', label: 'Clients', icon: Building2 }] : []),
+    { to: '/retainers', label: 'Retainers', icon: Gauge },
+    ...((isAdmin || isClient) ? [{ to: '/invoices', label: 'Invoices', icon: ReceiptText }] : []),
     ...(isAdmin ? [{ to: '/team', label: 'Team & access', icon: UsersRound }] : []),
-    { to: '/settings', label: 'Settings', icon: Settings },
+    { to: '/settings', label: 'Settings', icon: Settings2 },
   ];
   const renderLinks = (links) => links.map(({ to, label, icon: Icon, badge, end }) => (
     <NavLink
@@ -118,11 +134,12 @@ export default function Navbar() {
       className={({ isActive }) => `sidebar-link${isActive ? ' active' : ''}`}
       onClick={() => setMobileOpen(false)}
     >
-      <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+      <span className="sidebar-link-icon"><Icon size={17} strokeWidth={1.9} aria-hidden="true" /></span>
       <span>{label}</span>
       {badge > 0 && <span className="sidebar-badge">{badge > 99 ? '99+' : badge}</span>}
     </NavLink>
   ));
+  const PageIcon = pageIcons[location.pathname] || LayoutDashboard;
 
   return (
     <>
@@ -171,7 +188,7 @@ export default function Navbar() {
         >
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
-        <h1 className="topbar-title">{pageTitles[location.pathname] || 'Workspace'}</h1>
+        <h1 className="topbar-title"><span className="topbar-title-icon"><PageIcon size={17} strokeWidth={1.9} aria-hidden="true" /></span><span>{pageTitles[location.pathname] || 'Workspace'}</span></h1>
         <div className="global-search">
           <Search size={17} aria-hidden="true" />
           <input
@@ -201,8 +218,15 @@ export default function Navbar() {
                       setSearchTerm('');
                     }}
                   >
-                    <span><strong>{result.label}</strong><small>{result.type} · {result.detail}</small></span>
-                    <b>›</b>
+                    <span className="search-result-icon" aria-hidden="true">
+                      {result.type === 'client' ? <Building2 size={16} />
+                        : result.type === 'project' ? <FolderKanban size={16} />
+                          : result.type === 'task' ? <ListTodo size={16} />
+                            : result.type === 'invoice' ? <ReceiptText size={16} />
+                              : <UsersRound size={16} />}
+                    </span>
+                    <span className="search-result-copy"><strong>{result.label}</strong><small>{result.type} · {result.detail}</small></span>
+                    <ArrowUpRight className="search-result-arrow" size={15} aria-hidden="true" />
                   </NavLink>
                 );
               }) : <div className="search-no-results">No matching records</div>}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { CalendarDays, Gauge, Save } from 'lucide-react';
 import { http } from '../api/http';
 import { useAuth } from '../context/AuthContext';
 import { useRealtimeRefresh } from '../hooks/useRealtimeRefresh';
@@ -79,12 +80,17 @@ export default function Retainers() {
   };
 
   return (
-    <div>
+    <div className="retainer-page">
       <div className="page-header">
-        <h1>Retainers</h1>
+        <div>
+          <span className="panel-kicker">CAPACITY & BILLING</span>
+          <h1>Retainers</h1>
+          <p>Monitor monthly client hours and keep usage within plan.</p>
+        </div>
         <div className="actions-row">
+          <CalendarDays size={16} aria-hidden="true" />
           <label htmlFor="retainer-month" style={{ fontSize: '0.9rem', fontWeight: 600 }}>
-            Month:
+            Reporting month
           </label>
           <input
             id="retainer-month"
@@ -101,8 +107,11 @@ export default function Retainers() {
       {success && <div className="alert alert-success">{success}</div>}
 
       {isAdmin && (
-        <div className="card">
-          <h2>Set Active Retainer</h2>
+        <div className="card retainer-create-card">
+          <div className="card-heading">
+            <span className="card-heading-icon"><Gauge size={19} aria-hidden="true" /></span>
+            <div><h2>Set active retainer</h2><p>Assign a monthly hour allocation and billing rate to a client.</p></div>
+          </div>
           <form onSubmit={handleCreateRetainer} className="form-grid">
             <div className="form-field">
               <label htmlFor="ret-client">Client</label>
@@ -148,14 +157,17 @@ export default function Retainers() {
               />
             </div>
             <button type="submit" className="btn btn-primary" disabled={saving}>
-              {saving ? 'Saving...' : 'Save Retainer'}
+              {saving ? 'Saving...' : <><Save size={15} aria-hidden="true" /> Save retainer</>}
             </button>
           </form>
         </div>
       )}
 
       <div className="card">
-        <h2>Monthly Usage ({month})</h2>
+        <div className="card-heading">
+          <span className="card-heading-icon"><CalendarDays size={19} aria-hidden="true" /></span>
+          <div><h2>Monthly usage</h2><p>Client allocation and consumption for {month}.</p></div>
+        </div>
         {loading ? (
           <div className="loading-box">Loading retainer usage...</div>
         ) : (

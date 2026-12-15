@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { ArrowRight, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { http } from '../api/http';
 import { useAuth } from '../context/AuthContext';
 
@@ -87,19 +88,19 @@ export default function Login() {
             </div>
             <div className="form-field">
               <label htmlFor="password">Password</label>
-              <div className="password-control"><input id="password" className="input" type={showPassword ? 'text' : 'password'} autoComplete={isSignup ? 'new-password' : 'current-password'} minLength={isSignup ? 8 : undefined} maxLength={72} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder={isSignup ? 'At least 8 characters' : 'Enter your password'} /><button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'Hide' : 'Show'}</button></div>
+              <div className="password-control"><input id="password" className="input" type={showPassword ? 'text' : 'password'} autoComplete={isSignup ? 'new-password' : 'current-password'} minLength={isSignup ? 8 : undefined} maxLength={72} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder={isSignup ? 'At least 8 characters' : 'Enter your password'} /><button className="show-password-button" type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'} title={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div>
               {isSignup && <small className="password-hint">Use 8–72 characters. Your password is stored securely.</small>}
             </div>
             {!isSignup && <label className="remember-toggle"><input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} /> Remember me for 30 days</label>}
             <button type="submit" className="btn btn-primary auth-submit" disabled={loading}>
-              {loading ? 'Please wait...' : isSignup ? 'Create account' : 'Sign in'} <span>→</span>
+              {loading ? 'Please wait...' : isSignup ? 'Create account' : 'Sign in'} <ArrowRight size={16} aria-hidden="true" />
             </button>
           </form>
           <div className="auth-switch"><Link to="/forgot-password">Forgot password?</Link></div>
           {setupRequired && <div className="auth-switch">First time here? <Link to="/setup">Set up the workspace</Link></div>}
           {!setupRequired && <p className="auth-access-note">Access is managed by your account manager.</p>}
           <div className="role-note">
-            <span className="role-note-icon">✓</span>
+            <span className="role-note-icon"><ShieldCheck size={17} aria-hidden="true" /></span>
             <span><strong>Private by design</strong><small>Clients only see their own projects, hours and invoices.</small></span>
           </div>
         </div>

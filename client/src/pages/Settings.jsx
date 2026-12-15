@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Building2, KeyRound, LogOut, Moon, Palette, Save, Settings2, ShieldCheck, Sun, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 const TIMEZONES = [
@@ -121,7 +122,7 @@ export default function Settings() {
   return (
     <div className="settings-page">
       <header className="settings-hero">
-        <div className="settings-hero-mark" aria-hidden="true">⚙</div>
+        <div className="settings-hero-mark" aria-hidden="true"><Settings2 size={21} /></div>
         <div>
           <span className="panel-kicker">PREFERENCES & SECURITY</span>
           <h1>Settings</h1>
@@ -144,7 +145,7 @@ export default function Settings() {
         <div className="settings-sections">
           <section className="settings-card" id="profile">
             <div className="settings-card-heading">
-              <span className="settings-card-icon">◎</span>
+              <span className="settings-card-icon"><UserRound size={18} aria-hidden="true" /></span>
               <div><h2>Profile</h2><p>Update how your name appears across the workspace.</p></div>
             </div>
             <form onSubmit={saveProfile} className="settings-form">
@@ -161,7 +162,7 @@ export default function Settings() {
               <div className="settings-actions">
                 <span className="settings-role">Role <strong>{ROLE_LABELS[user?.role] || user?.role}</strong></span>
                 <button className="btn btn-primary" type="submit" disabled={profileSaving || name.trim() === user?.name}>
-                  {profileSaving ? 'Saving...' : 'Save profile'}
+                  {profileSaving ? 'Saving...' : <><Save size={15} aria-hidden="true" /> Save profile</>}
                 </button>
               </div>
             </form>
@@ -169,7 +170,7 @@ export default function Settings() {
 
           <section className="settings-card" id="security">
             <div className="settings-card-heading">
-              <span className="settings-card-icon">⌑</span>
+              <span className="settings-card-icon"><ShieldCheck size={18} aria-hidden="true" /></span>
               <div><h2>Password & security</h2><p>Confirm your current password before choosing a new one.</p></div>
             </div>
             <form onSubmit={savePassword} className="settings-form">
@@ -190,33 +191,33 @@ export default function Settings() {
               <div className="settings-actions">
                 <span className="settings-hint">Use at least 8 characters.</span>
                 <button className="btn btn-primary" type="submit" disabled={passwordSaving}>
-                  {passwordSaving ? 'Updating...' : 'Change password'}
+                  {passwordSaving ? 'Updating...' : <><KeyRound size={15} aria-hidden="true" /> Change password</>}
                 </button>
               </div>
             </form>
             <div className="settings-security-action">
               <span><strong>Active sessions</strong><small>Sign out on every device where this account is currently logged in.</small></span>
               <button type="button" className="btn btn-secondary" onClick={signOutAllDevices} disabled={logoutAllSaving}>
-                {logoutAllSaving ? 'Signing out...' : 'Sign out all devices'}
+                {logoutAllSaving ? 'Signing out...' : <><LogOut size={15} aria-hidden="true" /> Sign out all devices</>}
               </button>
             </div>
           </section>
 
           <section className="settings-card" id="appearance">
             <div className="settings-card-heading">
-              <span className="settings-card-icon">◐</span>
+              <span className="settings-card-icon"><Palette size={18} aria-hidden="true" /></span>
               <div><h2>Appearance</h2><p>Your preference is saved on this device for your account.</p></div>
             </div>
             <div className="theme-options" role="group" aria-label="Color theme">
               <button type="button" className={`theme-option${theme === 'light' ? ' selected' : ''}`} onClick={() => setTheme('light')} aria-pressed={theme === 'light'}>
                 <span className="theme-preview theme-preview-light"><i /><i /><i /></span>
                 <span><strong>Light</strong><small>Bright and clean</small></span>
-                <span className="theme-check" aria-hidden="true">{theme === 'light' ? '✓' : ''}</span>
+                <span className="theme-check" aria-hidden="true">{theme === 'light' ? <Sun size={12} /> : ''}</span>
               </button>
               <button type="button" className={`theme-option${theme === 'dark' ? ' selected' : ''}`} onClick={() => setTheme('dark')} aria-pressed={theme === 'dark'}>
                 <span className="theme-preview theme-preview-dark"><i /><i /><i /></span>
                 <span><strong>Dark</strong><small>Easy on the eyes</small></span>
-                <span className="theme-check" aria-hidden="true">{theme === 'dark' ? '✓' : ''}</span>
+                <span className="theme-check" aria-hidden="true">{theme === 'dark' ? <Moon size={12} /> : ''}</span>
               </button>
             </div>
           </section>
@@ -224,7 +225,7 @@ export default function Settings() {
           {user?.role === 'admin' && (
             <section className="settings-card" id="workspace">
               <div className="settings-card-heading">
-                <span className="settings-card-icon">▦</span>
+                <span className="settings-card-icon"><Building2 size={18} aria-hidden="true" /></span>
                 <div><h2>Workspace preferences</h2><p>Set the defaults used throughout your agency workspace.</p></div>
               </div>
               {workspaceSettings ? (
@@ -257,7 +258,7 @@ export default function Settings() {
                   <div className="settings-actions">
                     <span className="settings-hint">Changes apply to dashboard totals and new invoices.</span>
                     <button className="btn btn-primary" type="submit" disabled={workspaceSaving}>
-                      {workspaceSaving ? 'Saving...' : 'Save workspace'}
+                      {workspaceSaving ? 'Saving...' : <><Save size={15} aria-hidden="true" /> Save workspace</>}
                     </button>
                   </div>
                 </form>

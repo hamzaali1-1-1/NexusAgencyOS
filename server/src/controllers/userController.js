@@ -77,7 +77,35 @@ export async function createClientPortal(req, res, next) {
   try {
     const client = await Client.findById(req.params.clientId);
     if (!client) return res.status(404).json({ success: false, message: 'Client not found' });
-    if (await User.exists({ email: client.email })) return res.status(409).json({ success: false, message: 'An account with this client email already exists' });
+    const existingUser = await User.findOne({ email: client.email });
+    if (existingUser) {
+      if (existingUser.role === 'client' && !existingUser.clientId) {
+        const duplicateClient = await Client.exists({
+          _id: { $ne: client._id },
+          email: client.email,
+          archived: { $ne: true },
+        });
+        if (duplicateClient) {
+          return res.status(409).json({ success: false, message: 'More than one active client record uses this email. Update the contact emails before linking a portal.' });
+        }
+
+        existingUser.clientId = client._id;
+        await existingUser.save();
+        emitRealtimeEvent({
+          type: 'user:client-linked',
+          entity: 'user',
+          action: 'linked',
+          summary: `Linked client portal for ${client.company}`,
+          clientId: client._id,
+          docId: existingUser._id,
+          actorName: req.user.name,
+          actorId: req.user._id,
+        });
+        return res.json({ success: true, user: existingUser.toJSON(), linkedExisting: true });
+      }
+
+      return res.status(409).json({ success: false, message: 'An account with this email already exists. Use a unique email address for the client portal.' });
+    }
     const password = `${cryptoRandom()}aA1!`;
     const user = await User.create({ name: client.name, email: client.email, passwordHash: await bcrypt.hash(password, 12), role: 'client', clientId: client._id });
     return res.status(201).json({ success: true, user: user.toJSON(), temporaryPassword: password });
